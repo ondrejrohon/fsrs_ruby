@@ -20,7 +20,10 @@ module FsrsRuby
         next_card.state = State::REVIEW
         next_card.learning_steps = 0
 
-        interval = @algorithm.next_interval(next_card.stability, 0)
+        intervals = [Rating::AGAIN, Rating::HARD, Rating::GOOD, Rating::EASY].map do |g|
+          @algorithm.next_interval(@algorithm.init_stability(g), 0)
+        end
+        interval = order_intervals(intervals)[grade - 1]
         next_card.scheduled_days = interval
         next_card.due = Helpers.date_scheduler(@review_time, interval, true)
 
@@ -60,6 +63,18 @@ module FsrsRuby
           @algorithm.next_interval(temp_state[:stability], interval)
         end
 
+        intervals = order_intervals(intervals)
+        scheduled_days = intervals[[Rating::AGAIN, Rating::HARD, Rating::GOOD, Rating::EASY].index(grade)]
+        next_card.scheduled_days = scheduled_days
+        next_card.due = Helpers.date_scheduler(@review_time, scheduled_days, true)
+
+        log = build_log(grade)
+        RecordLogItem.new(card: next_card, log: log)
+      end
+
+      # @param intervals [Array<Integer>] Intervals for again, hard, good and easy
+      # @return [Array<Integer>] Strictly increasing intervals, up to maximum_interval
+      def order_intervals(intervals)
         # Ensure ordering only when necessary (don't artificially inflate intervals)
         # But respect maximum_interval - don't force intervals beyond it
         max_interval = @algorithm.parameters.maximum_interval
@@ -74,12 +89,7 @@ module FsrsRuby
           intervals[3] = [intervals[3], intervals[2] + 1].max
         end  # easy > good
 
-        scheduled_days = intervals[[Rating::AGAIN, Rating::HARD, Rating::GOOD, Rating::EASY].index(grade)]
-        next_card.scheduled_days = scheduled_days
-        next_card.due = Helpers.date_scheduler(@review_time, scheduled_days, true)
-
-        log = build_log(grade)
-        RecordLogItem.new(card: next_card, log: log)
+        intervals
       end
     end
   end

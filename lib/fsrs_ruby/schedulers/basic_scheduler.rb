@@ -149,6 +149,10 @@ module FsrsRuby
               Rating::GOOD
             )
             good_interval = @algorithm.next_interval(good_state[:stability], interval)
+            # Compare against the good interval that is actually scheduled
+            if good_interval <= hard_interval && hard_interval < @algorithm.parameters.maximum_interval
+              good_interval = hard_interval + 1
+            end
 
             easy_state = @algorithm.next_state(
               { difficulty: @last.difficulty, stability: @last.stability },
