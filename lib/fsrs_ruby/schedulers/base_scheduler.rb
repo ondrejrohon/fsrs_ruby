@@ -81,7 +81,8 @@ module FsrsRuby
           last_elapsed_days: @last.scheduled_days,
           scheduled_days: @current.scheduled_days,
           learning_steps: @current.learning_steps,
-          review: @review_time
+          review: @review_time,
+          last_review: @last.last_review
         )
       end
 

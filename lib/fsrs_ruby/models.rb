@@ -123,7 +123,7 @@ module FsrsRuby
   class ReviewLog
     attr_accessor :rating, :state, :due, :stability, :difficulty,
                   :elapsed_days, :last_elapsed_days, :scheduled_days,
-                  :learning_steps, :review
+                  :learning_steps, :review, :last_review
 
     def initialize(
       rating:,
@@ -135,7 +135,8 @@ module FsrsRuby
       last_elapsed_days:,
       scheduled_days:,
       learning_steps:,
-      review:
+      review:,
+      last_review: nil
     )
       @rating = rating
       @state = state
@@ -147,6 +148,7 @@ module FsrsRuby
       @scheduled_days = scheduled_days
       @learning_steps = learning_steps
       @review = review
+      @last_review = last_review
     end
 
     def to_h
@@ -160,7 +162,8 @@ module FsrsRuby
         last_elapsed_days: @last_elapsed_days,
         scheduled_days: @scheduled_days,
         learning_steps: @learning_steps,
-        review: @review
+        review: @review,
+        last_review: @last_review
       }
     end
   end

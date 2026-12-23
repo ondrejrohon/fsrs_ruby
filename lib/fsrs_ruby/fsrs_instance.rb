@@ -71,13 +71,13 @@ module FsrsRuby
         due: log.due,
         stability: log.stability,
         difficulty: log.difficulty,
-        elapsed_days: log.elapsed_days,
+        elapsed_days: card.elapsed_days,
         scheduled_days: log.last_elapsed_days,
         learning_steps: log.learning_steps,
         reps: card.reps - 1,
-        lapses: log.rating == Rating::AGAIN ? card.lapses - 1 : card.lapses,
+        lapses: lapse_counted?(log) ? card.lapses - 1 : card.lapses,
         state: log.state,
-        last_review: card.last_review
+        last_review: previous_review_time(log)
       )
     end
 
@@ -111,6 +111,23 @@ module FsrsRuby
     end
 
     private
+
+    # Whether the logged review incremented the card's lapse counter
+    def lapse_counted?(log)
+      return false unless log.rating == Rating::AGAIN
+      return true if log.state == State::REVIEW
+
+      # LongTermScheduler treats learning cards as review cards
+      !@parameters.enable_short_term && log.state != State::NEW
+    end
+
+    # When the card was reviewed before the logged review
+    def previous_review_time(log)
+      return log.last_review if log.last_review || log.state == State::NEW
+
+      # Logs created before last_review was recorded: derive it from elapsed_days
+      log.review - (log.elapsed_days * 24 * 60 * 60)
+    end
 
     def get_scheduler(card, now)
       card = card.is_a?(Card) ? card : TypeConverter.card(card)
