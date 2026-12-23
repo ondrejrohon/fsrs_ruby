@@ -6,7 +6,6 @@ module FsrsRuby
     def initialize(params = {})
       super(params)
       @strategy_handlers = {}
-      @scheduler_class = @parameters.enable_short_term ? Schedulers::BasicScheduler : Schedulers::LongTermScheduler
     end
 
     # Register a strategy handler
@@ -117,9 +116,14 @@ module FsrsRuby
       now = now.is_a?(Time) ? now : TypeConverter.time(now)
 
       scheduler_strategy = @strategy_handlers[:scheduler]
-      scheduler_class = scheduler_strategy || @scheduler_class
+      scheduler_class = scheduler_strategy || default_scheduler_class
 
       scheduler_class.new(card, now, self, @strategy_handlers)
+    end
+
+    # Looked up on every review so that parameter changes take effect
+    def default_scheduler_class
+      @parameters.enable_short_term ? Schedulers::BasicScheduler : Schedulers::LongTermScheduler
     end
   end
 end
