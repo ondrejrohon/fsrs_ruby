@@ -83,12 +83,13 @@ module FsrsRuby
       time.strftime('%Y-%m-%d %H:%M:%S')
     end
 
-    # Calculate day difference ignoring time
+    # Calculate UTC calendar day difference, ignoring the time of day
     # @param last [Time] Last review time
     # @param cur [Time] Current time
     # @return [Integer] Day difference
     def self.date_diff_in_days(last, cur)
-      (cur.to_date - last.to_date).to_i
+      # Unix time has exactly 86400 seconds per UTC day
+      cur.to_i.div(86_400) - last.to_i.div(86_400)
     end
   end
 end

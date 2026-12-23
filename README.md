@@ -134,6 +134,11 @@ NEW → LEARNING → REVIEW ↔ RELEARNING
 - **Good (3)**: Recalled correctly with effort
 - **Easy (4)**: Recalled easily
 
+### Elapsed Days
+
+Days between reviews are counted as UTC calendar days, like ts-fsrs. A review at
+22:00 UTC followed by one at 08:00 UTC the next day counts as 1 day.
+
 ### Key Formulas (v6.0)
 
 **Initial Difficulty (Exponential)**:

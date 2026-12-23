@@ -55,7 +55,7 @@ module FsrsRuby
 
       def init
         @elapsed_days = if @last.last_review
-                          Helpers.date_diff(@review_time, @last.last_review, :days)
+                          Helpers.date_diff_in_days(@last.last_review, @review_time)
                         else
                           0
                         end
