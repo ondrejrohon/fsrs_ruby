@@ -56,8 +56,13 @@ module FsrsRuby
       card = card.is_a?(Card) ? card : TypeConverter.card(card)
       now = now ? TypeConverter.time(now) : Time.now
 
-      elapsed_days = Helpers.date_diff(now, card.last_review || card.due, :days)
-      retrievability = forgetting_curve(@parameters.w, elapsed_days, card.stability)
+      # A new card has no memory state yet, so there is nothing to recall
+      retrievability = if card.state == State::NEW
+                         0.0
+                       else
+                         elapsed_days = [Helpers.date_diff(now, card.last_review || card.due, :days), 0].max
+                         forgetting_curve(@parameters.w, elapsed_days, card.stability)
+                       end
 
       format ? "#{(retrievability * 100).round(2)}%" : retrievability
     end

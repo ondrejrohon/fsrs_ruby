@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'time'
+
 module FsrsRuby
   # Type conversion utilities for normalizing inputs
   class TypeConverter
