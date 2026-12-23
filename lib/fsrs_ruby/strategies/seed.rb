@@ -17,7 +17,9 @@ module FsrsRuby
     # @return [Proc] Seed strategy proc
     def self.gen_seed_strategy_with_card_id(card_id_field)
       ->(scheduler) do
-        card_id = scheduler.current.send(card_id_field)
+        # current is a plain Card copy, so custom fields may only exist on the original
+        card = scheduler.current.respond_to?(card_id_field) ? scheduler.current : scheduler.last
+        card_id = card.public_send(card_id_field)
         reps = scheduler.current.reps || 0
         "#{card_id}#{reps}"
       end

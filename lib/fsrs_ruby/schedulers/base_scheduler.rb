@@ -63,8 +63,20 @@ module FsrsRuby
         @current.last_review = @review_time
         @current.reps += 1
 
-        # Initialize seed strategy if provided
-        @seed_strategy = @strategies[:seed]
+        init_seed if @algorithm.parameters.enable_fuzz
+      end
+
+      # Seed the fuzz PRNG for this review. A custom strategy wins, then a seed
+      # set explicitly on the algorithm, then the default strategy.
+      def init_seed
+        strategy = @strategies[:seed]
+        return if strategy.nil? && @algorithm.seed
+
+        strategy ||= Strategies.method(:default_init_seed_strategy)
+
+        # Work on a copy so the seed never leaks into other reviews
+        @algorithm = @algorithm.dup
+        @algorithm.seed = strategy.call(self)
       end
 
       # Build review log

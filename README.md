@@ -102,9 +102,10 @@ forgotten = fsrs.forget(card, Time.now, reset_count: true)
 ### Custom Strategies
 
 ```ruby
-# Custom seed strategy
+# Custom seed strategy (used when enable_fuzz is true)
+card_id = 42 # your own identifier, Card does not have one
 fsrs.use_strategy(:seed, ->(scheduler) {
-  "#{scheduler.current.id}_#{scheduler.current.reps}"
+  "#{card_id}_#{scheduler.current.reps}"
 })
 
 # Custom learning steps strategy

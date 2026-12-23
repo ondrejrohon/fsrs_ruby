@@ -21,9 +21,9 @@ module FsrsRuby
         h *= @n
         @n = h.to_i & 0xffffffff  # >>> 0 equivalent
         h -= @n
-        @n += (h * 0x100000000).to_i  # 2^32
+        @n += h * 0x100000000  # 2^32, keep the fraction like the JS original
       end
-      (@n & 0xffffffff) * 2.3283064365386963e-10  # 2^-32
+      (@n.to_i & 0xffffffff) * 2.3283064365386963e-10  # 2^-32
     end
   end
 
